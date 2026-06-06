@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Day 2: Linear Regression</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/night.min.css" id="theme">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/plugin/highlight/monokai.min.css">
+    <style>
+        /* Custom UI Enhancements */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            text-transform: none;
+            color: #00E676; /* Vibrant Green Accent */
+            font-weight: 600;
+        }
+        .reveal p, .reveal li {
+            font-size: 0.85em;
+            line-height: 1.5;
+            text-align: left;
+        }
+        .reveal ul {
+            display: block;
+            margin-left: 10%;
+            margin-right: 10%;
+        }
+        .highlight-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 6px solid #00E676;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        .math-box {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid #00E676;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-style: italic;
+            font-family: 'Times New Roman', serif;
+            margin: 20px 0;
+        }
+        .code-wrapper {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .reveal pre {
+            width: 100%;
+            margin: 0;
+        }
+        .reveal pre code {
+            padding: 20px;
+            font-size: 1.1em;
+            line-height: 1.3;
+        }
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+        }
+        .col {
+            flex: 1;
+        }
+        .text-center {
+            text-align: center !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <section>
+                <h1>Day 2</h1>
+                <h3>Linear Regression</h3>
+                <p class="text-center" style="margin-top: 40px; color: #888;">The Foundation of Predictive Modeling</p>
+            </section>
+
+            <section>
+                <h2>What is Regression?</h2>
+                <div class="highlight-box">
+                    <p>Regression is a type of Supervised Learning where the algorithm predicts a <strong>continuous numerical value</strong> based on input features.</p>
+                </div>
+                <ul>
+                    <li>Predicting the <strong>Price</strong> of a house based on its square footage.</li>
+                    <li>Forecasting <strong>Temperature</strong> for tomorrow.</li>
+                    <li>Estimating a student's <strong>Test Score</strong> based on hours studied.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Regression vs Classification</h2>
+                <div class="flex-container">
+                    <div class="col highlight-box">
+                        <h4>Regression</h4>
+                        <p>Output is a continuous number.</p>
+                        <p><em>Example:</em> "How much will this stock cost tomorrow?" ($150.25)</p>
+                    </div>
+                    <div class="col highlight-box" style="border-left-color: #2196F3;">
+                        <h4 style="color: #2196F3">Classification</h4>
+                        <p>Output is a discrete category (class).</p>
+                        <p><em>Example:</em> "Will this stock go UP or DOWN tomorrow?"</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Simple Linear Regression</h2>
+                <p>The simplest form of regression attempts to model the relationship between two variables by fitting a linear equation to observed data.</p>
+                <div class="math-box">
+                    y = mx + b
+                </div>
+                <ul>
+                    <li><strong>y:</strong> The dependent variable (what we want to predict).</li>
+                    <li><strong>x:</strong> The independent variable (our input feature).</li>
+                    <li><strong>m:</strong> The slope of the line.</li>
+                    <li><strong>b:</strong> The y-intercept.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Translating to ML Notation</h2>
+                <p>In Machine Learning, we rewrite the high-school math equation using slightly different notation:</p>
+                <div class="math-box">
+                    h<sub>&theta;</sub>(x) = &theta;<sub>0</sub> + &theta;<sub>1</sub>x
+                </div>
+                <ul>
+                    <li><strong>h<sub>&theta;</sub>(x):</strong> The "Hypothesis" (our predicted <i>y</i> value).</li>
+                    <li><strong>&theta;<sub>0</sub>:</strong> The Bias term (equivalent to <i>b</i>, the y-intercept).</li>
+                    <li><strong>&theta;<sub>1</sub>:</strong> The Weight (equivalent to <i>m</i>, the slope).</li>
+                    <li><strong>&theta; (Theta):</strong> Represents the parameters our model must <i>learn</i>.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Multiple Linear Regression</h2>
+                <div class="highlight-box">
+                    <p>Real-world problems rarely depend on just one feature. House prices depend on size, bedrooms, age, and location.</p>
+                </div>
+                <p>We expand our hypothesis to handle multiple features (x<sub>1</sub>, x<sub>2</sub>, ... x<sub>n</sub>):</p>
+                <div class="math-box">
+                    h<sub>&theta;</sub>(x) = &theta;<sub>0</sub> + &theta;<sub>1</sub>x<sub>1</sub> + &theta;<sub>2</sub>x<sub>2</sub> + ... + &theta;<sub>n</sub>x<sub>n</sub>
+                </div>
+                <p>Here, every feature gets its own distinct weight (&theta;).</p>
+            </section>
+
+            <section>
+                <h2>The Power of Linear Algebra</h2>
+                <p>Calculating &theta;<sub>1</sub>x<sub>1</sub> + &theta;<sub>2</sub>x<sub>2</sub> using Python 'for' loops is too slow for millions of rows. Instead, we use Vector Dot Products.</p>
+                <div class="math-box">
+                    h<sub>&theta;</sub>(x) = &theta;<sup>T</sup>X
+                </div>
+                <ul>
+                    <li><strong>&theta;<sup>T</sup>:</strong> A transposed vector matrix of all our weights.</li>
+                    <li><strong>X:</strong> A matrix of all our input features.</li>
+                    <li>NumPy calculates this almost instantly using optimized C-libraries.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>What does "Best Fit" mean?</h2>
+                <p>If we plot our data points on a scatter plot, we can draw infinite lines through them. How does the machine know which line is the "best"?</p>
+                <div class="highlight-box">
+                    <p>The "Best Fit" line is the one that minimizes the distance between the actual data points and the line itself.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Residuals (Errors)</h2>
+                <p>A <strong>residual</strong> is the difference between the actual observed value (y) and the predicted value (h<sub>&theta;</sub>(x)) generated by our line.</p>
+                <div class="math-box">
+                    Error = y<sub>actual</sub> - y<sub>predicted</sub>
+                </div>
+                <ul>
+                    <li>If Error = 0, our line perfectly touched the data point.</li>
+                    <li>Positive Error: Data point is above the line.</li>
+                    <li>Negative Error: Data point is below the line.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>The Cost Function J(&theta;)</h2>
+                <div class="highlight-box" style="border-left-color: #FF9800;">
+                    <p>A Cost Function mathematically measures how "wrong" our model is. It aggregates all the individual errors into a single penalty score.</p>
+                </div>
+                <ul>
+                    <li>High Cost = Bad predictions (line doesn't fit the data).</li>
+                    <li>Low Cost = Good predictions (line fits well).</li>
+                    <li><strong>The primary goal of Machine Learning is to minimize the Cost Function.</strong></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Mean Squared Error (MSE)</h2>
+                <p>The standard Cost Function for Linear Regression is MSE.</p>
+                <div class="math-box" style="font-size: 1em;">
+                    J(&theta;) = (1 / 2m) &Sigma; (h<sub>&theta;</sub>(x<sup>(i)</sup>) - y<sup>(i)</sup>)<sup>2</sup>
+                </div>
+                <ul>
+                    <li><strong>m:</strong> The number of training examples.</li>
+                    <li><strong>&Sigma;:</strong> Sum up the errors for all data points.</li>
+                    <li>We divide by 2m (instead of just m) simply to make the math easier when calculating derivatives later.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Why do we Square the errors?</h2>
+                <p>Why use (Error)<sup>2</sup> instead of absolute Error?</p>
+                <div class="flex-container">
+                    <div class="col">
+                        <ul>
+                            <li><strong>Prevents Cancellation:</strong> A -5 error and +5 error would add to 0. Squaring makes them all positive.</li>
+                            <li><strong>Penalizes Big Errors:</strong> An error of 10 becomes 100. The model is strongly penalized for being wildly off on a single prediction.</li>
+                            <li><strong>Calculus-Friendly:</strong> A parabola has a smooth curve with a single, clear derivative.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>The Shape of the Cost Function</h2>
+                <p>Because we square the errors, plotting the Cost Function J(&theta;) against different values of our weight parameter &theta; creates a <strong>convex shape</strong> (a bowl).</p>
+                <div class="highlight-box">
+                    <p>The very bottom of the bowl is the <strong>Global Minimum</strong>. The coordinates at the bottom of this bowl are the perfect weights (&theta;<sub>0</sub>, &theta;<sub>1</sub>) for our Best Fit line.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>How do we reach the bottom?</h2>
+                <p>If we have 100 features, our bowl is 100-dimensional. We cannot just "look" for the bottom or test every possible number (computationally impossible).</p>
+                <p>We need an algorithm to intelligently navigate down the slope.</p>
+                <h4 style="margin-top:30px; text-align:center;">Enter: Gradient Descent</h4>
+            </section>
+
+            <section>
+                <h2>Introduction to Gradient Descent</h2>
+                <div class="highlight-box">
+                    <p>Gradient Descent is an optimization algorithm used to minimize a function by iteratively moving in the direction of steepest descent.</p>
+                </div>
+                <p>It is the engine that powers almost all of modern Machine Learning and Deep Learning (Neural Networks).</p>
+            </section>
+
+            <section>
+                <h2>The Blindfolded Hiker Analogy</h2>
+                <p>Imagine you are blindfolded at the top of a mountain, and your goal is to reach the lowest valley.</p>
+                <ul>
+                    <li>1. You feel the slope of the ground with your feet (Calculate the <strong>Derivative/Gradient</strong>).</li>
+                    <li>2. You step in the direction that goes downhill.</li>
+                    <li>3. The steepness of the slope dictates the size of your step.</li>
+                    <li>4. You repeat this until the ground is flat (Gradient = 0). You have reached the minimum!</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>The Learning Rate (&alpha;)</h2>
+                <p>The Learning Rate (Alpha) dictates the <strong>size of the step</strong> the algorithm takes down the hill.</p>
+                <div class="math-box">
+                    &theta;<sub>new</sub> = &theta;<sub>old</sub> - &alpha; * (Derivative of J(&theta;))
+                </div>
+                <p>Choosing the right &alpha; is the most important hyperparameter you will tune in optimization.</p>
+            </section>
+
+            <section>
+                <h2>What if Alpha is Too Small?</h2>
+                <div class="flex-container">
+                    <div class="col highlight-box" style="border-left-color: #FFEB3B;">
+                        <h4 style="color: #FFEB3B">Tiny Steps</h4>
+                        <p>If the learning rate is 0.0000001, the hiker takes microscopic baby steps.</p>
+                        <p><strong>Result:</strong> It will take an agonizingly long time (thousands of epochs) to reach the minimum, wasting computational resources.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>What if Alpha is Too Large?</h2>
+                <div class="flex-container">
+                    <div class="col highlight-box" style="border-left-color: #FF5252;">
+                        <h4 style="color: #FF5252">Overshooting</h4>
+                        <p>If the learning rate is 10, the hiker takes giant leaps.</p>
+                        <p><strong>Result:</strong> They might step entirely over the valley to the other side of the mountain. The algorithm will diverge, and the error will actually <i>increase</i> over time.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>The Mathematics of the Step</h2>
+                <p>To find the slope, we take the partial derivative of the Cost Function with respect to &theta;<sub>j</sub>.</p>
+                <div class="math-box" style="font-size: 0.9em;">
+                    &theta;<sub>j</sub> := &theta;<sub>j</sub> - &alpha; * (1/m) &Sigma; [ (h<sub>&theta;</sub>(x<sup>(i)</sup>) - y<sup>(i)</sup>) * x<sub>j</sub><sup>(i)</sup> ]
+                </div>
+                <ul>
+                    <li>Calculate the Error for every point.</li>
+                    <li>Multiply by the corresponding feature value (x).</li>
+                    <li>Average it out (1/m).</li>
+                    <li>Multiply by learning rate &alpha; and subtract from the current weight.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Simultaneous Updates are Crucial</h2>
+                <div class="highlight-box">
+                    <p>When running Gradient Descent, you must compute the updates for &theta;<sub>0</sub>, &theta;<sub>1</sub>, &theta;<sub>2</sub>, etc., and store them in temporary variables. <strong>Update them all at exactly the same time.</strong></p>
+                </div>
+                <p>If you update &theta;<sub>0</sub> and then use that <i>new</i> &theta;<sub>0</sub> to calculate the error for &theta;<sub>1</sub>'s update, the algorithm will break and act unpredictably.</p>
+            </section>
+
+            <section>
+                <h2>Gradient Descent & Feature Scaling</h2>
+                <p>Remember scaling from Day 1? If x<sub>1</sub> is in thousands (Salary) and x<sub>2</sub> is 1-10 (Rating), the cost function bowl will look like an elongated, skewed oval.</p>
+                <ul>
+                    <li>Gradient Descent will oscillate wildly across the narrow axis.</li>
+                    <li>Scaling creates a perfectly symmetrical bowl.</li>
+                    <li>Gradient Descent can take a direct, straight path to the bottom.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Variants of Gradient Descent</h2>
+                <ul>
+                    <li><strong>Batch Gradient Descent:</strong> Uses the <i>entire</i> dataset to calculate one step. Accurate, but slow for huge data.</li>
+                    <li><strong>Stochastic Gradient Descent (SGD):</strong> Uses exactly <i>one</i> random data point per step. Very fast, but bounces around wildly.</li>
+                    <li><strong>Mini-Batch Gradient Descent:</strong> Uses a small chunk (e.g., 32 or 64 points) per step. The industry standard "best of both worlds."</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Analytical Solution: OLS</h2>
+                <p>Instead of iterating with Gradient Descent, we can use Calculus to solve directly for where the derivative is exactly 0. This is the <strong>Normal Equation</strong>.</p>
+                <div class="math-box">
+                    &theta; = (X<sup>T</sup>X)<sup>-1</sup> X<sup>T</sup>y
+                </div>
+                <p>No learning rate required. Gives the exact answer in one calculation.</p>
+            </section>
+
+            <section>
+                <h2>OLS vs Gradient Descent</h2>
+                <table style="width:100%; font-size:0.8em;">
+                    <tr>
+                        <th style="color:#00E676;">Gradient Descent</th>
+                        <th style="color:#2196F3;">Normal Equation (OLS)</th>
+                    </tr>
+                    <tr>
+                        <td>Needs a learning rate (&alpha;)</td>
+                        <td>No learning rate needed</td>
+                    </tr>
+                    <tr>
+                        <td>Needs many iterations</td>
+                        <td>No iterations</td>
+                    </tr>
+                    <tr>
+                        <td>Works great with millions of features</td>
+                        <td>Slow if features > 10,000 (matrix inversion is <i>O(n<sup>3</sup>)</i>)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>Evaluation: R<sup>2</sup> Score</h2>
+                <div class="highlight-box">
+                    <p>The Coefficient of Determination (R<sup>2</sup>) tells us the proportion of the variance in the dependent variable that is predictable from the features.</p>
+                </div>
+                <ul>
+                    <li><strong>1.0:</strong> Perfect predictions. The model explains 100% of the variance.</li>
+                    <li><strong>0.0:</strong> The model is no better than just predicting the mean average of y every time.</li>
+                    <li><strong>Negative:</strong> The model is worse than a horizontal line!</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Evaluation: MAE & RMSE</h2>
+                <p>Besides R<sup>2</sup>, we look at absolute error metrics:</p>
+                <div class="flex-container">
+                    <div class="col">
+                        <h4>MAE</h4>
+                        <p>Mean Absolute Error. Easy to understand. "On average, our predictions are off by $500."</p>
+                    </div>
+                    <div class="col">
+                        <h4>RMSE</h4>
+                        <p>Root Mean Squared Error. Heavily penalizes large outlier errors because it squares them before rooting.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Implementation with Scikit-Learn</h2>
+                <p>Scikit-Learn uses the exact analytical OLS method under the hood for <code>LinearRegression()</code>.</p>
+                <div class="code-wrapper">
+<pre><code class="python">from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Initialize and train
+model = LinearRegression()
+model.fit(X_train, y_train)
+</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h2>Viewing Weights and Making Predictions</h2>
+                <div class="code-wrapper">
+<pre><code class="python"># View the slope (m or theta_1) and intercept (b or theta_0)
+print(f"Weights: {model.coef_}")
+print(f"Bias: {model.intercept_}")
+
+# Make predictions on test data
+predictions = model.predict(X_test)
+
+# Evaluate
+from sklearn.metrics import r2_score
+print(f"R2 Score: {r2_score(y_test, predictions)}")
+</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h2>Summary & Lab Exercise</h2>
+                <div class="highlight-box">
+                    <ul>
+                        <li>Defined the math behind Linear Regression.</li>
+                        <li>Explored how the Cost Function measures error.</li>
+                        <li>Understood how Gradient Descent minimizes that cost.</li>
+                    </ul>
+                </div>
+                <h4>Today's Lab:</h4>
+                <p>Open the Colab link. You will use the <strong>Kaggle House Prices Dataset</strong>. You must predict house prices using Scikit-Learn, plot the line of best fit using Matplotlib, and calculate the R<sup>2</sup> score.</p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/plugin/highlight/highlight.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            slideNumber: 'c/t',
+            transition: 'fade', // smooth presentation flow
+            plugins: [ RevealHighlight ]
+        });
+    </script>
+</body>
+</html>
